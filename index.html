@@ -197,6 +197,109 @@
     body.viewer-mode .viewer-banner { display: block; }
     body.viewer-mode .owner-only { display: none !important; }
 
+    /* Announcements Section */
+    .announcements-section {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ann-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ann-header h2 { margin: 0; font-size: 1.1rem; }
+    .ann-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ann-toggles button { font-size: 0.78rem; padding: 6px 10px; min-height: 34px; }
+    .ann-form { display: flex; flex-direction: column; gap: 8px; }
+    .ann-form textarea { width: 100%; min-height: 64px; resize: vertical; }
+    .ann-list { display: flex; flex-direction: column; gap: 10px; }
+    .ann-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ann-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .ann-text { margin: 0; font-size: 0.92rem; white-space: pre-wrap; line-height: 1.45; }
+    .reaction-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .react-btn {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      min-height: 32px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+    }
+    .comment-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comment-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .comment-author { font-weight: 700; font-size: 0.78rem; color: var(--accent-dark); }
+    .comment-form { display: flex; gap: 6px; flex-wrap: wrap; }
+    .comment-form input { flex: 1; min-width: 140px; min-height: 36px; padding: 6px 10px; font-size: 0.84rem; }
+    .comment-form button { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Viewer Identity Bar */
+    .viewer-id-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--pill);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+    .viewer-id-bar button { min-height: 32px; padding: 4px 10px; font-size: 0.78rem; }
+
+    /* Star Rating Picker */
+    .star-picker { display: flex; gap: 4px; align-items: center; }
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      padding: 2px 4px;
+      min-height: 36px;
+      color: #d8c6cf;
+      cursor: pointer;
+    }
+    .star-btn.active { color: #f5b301; }
+    .star-display { color: #f5b301; font-weight: 700; font-size: 0.82rem; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -244,7 +347,7 @@
     .badge.warn { background: #ffe8ec; color: #b8324c; }
     .card h3 { margin: 0; font-size: 1.05rem; }
     .card p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
-    .card-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
     .card-actions button { min-height: 40px; padding: 7px 12px; }
 
@@ -415,6 +518,36 @@
       </div>
     </header>
 
+    <!-- Announcements Area -->
+    <section class="announcements-section" id="announcementsSection">
+      <div class="ann-header">
+        <h2>📢 Announcements</h2>
+        <div class="ann-toggles owner-only">
+          <button id="toggleAnnCommentsBtn">💬 Comments: ON</button>
+          <button id="toggleAnnReactionsBtn">💖 Reactions: ON</button>
+          <button id="toggleGameFeedbackBtn">⭐ Game Feedback: ON</button>
+        </div>
+      </div>
+
+      <!-- Viewer Sign-in or Anonymous Bar -->
+      <div class="viewer-id-bar" id="viewerIdBar" style="display:none;">
+        <span id="viewerIdText">Commenting as: <strong>Anonymous</strong></span>
+        <div style="display:flex; gap:6px;">
+          <button id="viewerGoogleSignInBtn" class="primary">Sign in with Google</button>
+          <button id="viewerSignOutBtn" style="display:none;">Use Anonymous</button>
+        </div>
+      </div>
+
+      <div class="ann-form owner-only">
+        <textarea id="annInput" placeholder="Write an announcement for your viewers..."></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button id="postAnnBtn" class="primary">Post Announcement</button>
+        </div>
+      </div>
+
+      <div class="ann-list" id="annList"></div>
+    </section>
+
     <div class="toolbar">
       <input type="search" id="searchInput" placeholder="Search games, files, or notes..." />
       <select id="sortSelect">
@@ -497,6 +630,48 @@
     </div>
   </div>
 
+  <!-- Game Feedback & Ratings Modal -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="fbModalTitle" style="margin:0;">Game Feedback &amp; Ratings</h3>
+        <button id="closeFeedbackBtn">✕</button>
+      </div>
+
+      <div class="viewer-id-bar" id="fbIdentityBar">
+        <span id="fbIdentityText">Posting as: <strong>Anonymous</strong></span>
+        <div style="display:flex; gap:6px;">
+          <button id="fbGoogleSignInBtn" class="primary">Sign in with Google</button>
+          <button id="fbSignOutBtn" style="display:none;">Use Anonymous</button>
+        </div>
+      </div>
+
+      <div id="fbFormWrap" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="form-row">
+          <label>Your Rating</label>
+          <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn active" data-val="1">★</button>
+            <button type="button" class="star-btn active" data-val="2">★</button>
+            <button type="button" class="star-btn active" data-val="3">★</button>
+            <button type="button" class="star-btn active" data-val="4">★</button>
+            <button type="button" class="star-btn active" data-val="5">★</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Feedback (optional)</label>
+          <textarea id="fbText" rows="2" placeholder="What did you think of this game?"></textarea>
+        </div>
+        <button id="submitFeedbackBtn" class="primary">Submit Feedback</button>
+      </div>
+
+      <div id="fbDisabledNote" style="display:none; font-size:0.86rem; color:var(--muted); text-align:center; padding:8px;">
+        Feedback and ratings are currently disabled by the owner.
+      </div>
+
+      <div id="fbList" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+    </div>
+  </div>
+
   <!-- Preview & Fullscreen Modal -->
   <div class="modal-backdrop" id="previewModal">
     <div class="modal preview-modal" id="previewBox">
@@ -549,24 +724,31 @@
     }
 
     // Separate Firestore Collections:
-    // - arcade_public/config  (viewerEnabled, theme)
-    // - arcade_public_items   (public items readable by viewers)
-    // - arcade_private/vault  (private items, device pref, scratchpad)
-    // - arcade_stats/{id}     (optional viewer play count increments)
     const pubConfigRef = db ? db.collection("arcade_public").doc("config") : null;
     const pubItemsCol = db ? db.collection("arcade_public_items") : null;
     const privVaultRef = db ? db.collection("arcade_private").doc("vault") : null;
     const statsCol = db ? db.collection("arcade_stats") : null;
+    const annCol = db ? db.collection("arcade_announcements") : null;
+    const feedbackCol = db ? db.collection("arcade_feedback") : null;
 
     const STORAGE_KEY = "cozy_arcade_vault_v3";
+    const REACTION_EMOJIS = ["💖", "🎉", "😂", "👏"];
     let publicItems = [];
     let privateItems = [];
     let playCounts = {};
+    let announcements = [];
+    let annComments = {}; // annId -> []
+    let gameFeedback = {}; // itemId -> []
     let linkHealth = {}; // id -> "ok" | "warn"
     let activeCategory = "All";
+    let activeFeedbackItemId = null;
+    let selectedStars = 5;
 
     let config = {
       viewerEnabled: true,
+      annCommentsEnabled: true,
+      annReactionsEnabled: true,
+      gameFeedbackEnabled: true,
       theme: "strawberry",
       device: "auto",
       scratchpad: ""
@@ -585,6 +767,28 @@
     function setStatus(text) {
       const el = document.getElementById("syncStatus");
       if (el) el.textContent = text;
+    }
+
+    function getAuthorName() {
+      if (currentUser) return currentUser.displayName || currentUser.email || "Signed-in User";
+      return "Anonymous";
+    }
+
+    function updateIdentityBars() {
+      const name = getAuthorName();
+      const signedIn = !!currentUser;
+
+      const vBar = document.getElementById("viewerIdBar");
+      if (vBar) vBar.style.display = IS_VIEWER_MODE ? "flex" : "none";
+      const vText = document.getElementById("viewerIdText");
+      if (vText) vText.innerHTML = `Commenting as: <strong>${escapeHtml(name)}</strong>`;
+      document.getElementById("viewerGoogleSignInBtn").style.display = signedIn ? "none" : "inline-block";
+      document.getElementById("viewerSignOutBtn").style.display = signedIn ? "inline-block" : "none";
+
+      const fbText = document.getElementById("fbIdentityText");
+      if (fbText) fbText.innerHTML = `Posting as: <strong>${escapeHtml(name)}</strong>`;
+      document.getElementById("fbGoogleSignInBtn").style.display = signedIn ? "none" : "inline-block";
+      document.getElementById("fbSignOutBtn").style.display = signedIn ? "inline-block" : "none";
     }
 
     function saveLocal() {
@@ -616,6 +820,25 @@
         const enabled = config.viewerEnabled !== false;
         toggleBtn.textContent = enabled ? "🔗 Link: ON" : "🔒 Link: OFF";
         toggleBtn.classList.toggle("active-toggle", enabled);
+      }
+
+      const cBtn = document.getElementById("toggleAnnCommentsBtn");
+      if (cBtn) {
+        const on = config.annCommentsEnabled !== false;
+        cBtn.textContent = on ? "💬 Comments: ON" : "💬 Comments: OFF";
+        cBtn.classList.toggle("active-toggle", on);
+      }
+      const rBtn = document.getElementById("toggleAnnReactionsBtn");
+      if (rBtn) {
+        const on = config.annReactionsEnabled !== false;
+        rBtn.textContent = on ? "💖 Reactions: ON" : "💖 Reactions: OFF";
+        rBtn.classList.toggle("active-toggle", on);
+      }
+      const fBtn = document.getElementById("toggleGameFeedbackBtn");
+      if (fBtn) {
+        const on = config.gameFeedbackEnabled !== false;
+        fBtn.textContent = on ? "⭐ Game Feedback: ON" : "⭐ Game Feedback: OFF";
+        fBtn.classList.toggle("active-toggle", on);
       }
     }
 
@@ -666,6 +889,218 @@
       }[m]));
     }
 
+    function formatDate(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Announcements Rendering & Actions
+    function renderAnnouncements() {
+      const listEl = document.getElementById("annList");
+      if (!announcements.length) {
+        listEl.innerHTML = `<p style="margin:0; font-size:0.86rem; color:var(--muted);">No announcements yet.</p>`;
+        return;
+      }
+
+      const commentsOn = config.annCommentsEnabled !== false;
+      const reactionsOn = config.annReactionsEnabled !== false;
+
+      listEl.innerHTML = announcements.map(ann => {
+        const reactions = ann.reactions || {};
+        const comments = annComments[ann.id] || [];
+        return `
+          <div class="ann-card">
+            <div class="ann-meta">
+              <span>${formatDate(ann.createdAt)}</span>
+              ${!IS_VIEWER_MODE ? `<button class="danger" style="min-height:28px; padding:2px 8px; font-size:0.75rem;" onclick="deleteAnnouncement('${ann.id}')">Delete</button>` : ""}
+            </div>
+            <p class="ann-text">${escapeHtml(ann.text)}</p>
+            ${reactionsOn ? `
+              <div class="reaction-row">
+                ${REACTION_EMOJIS.map(em => `
+                  <button class="react-btn" onclick="reactAnnouncement('${ann.id}', '${em}')">${em} ${reactions[em] || 0}</button>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${commentsOn ? `
+              <div class="comment-box">
+                ${comments.map(c => `
+                  <div class="comment-item">
+                    <div>
+                      <div class="comment-author">${escapeHtml(c.author || "Anonymous")}</div>
+                      <div>${escapeHtml(c.text)}</div>
+                    </div>
+                    ${!IS_VIEWER_MODE ? `<button class="danger" style="min-height:26px; padding:2px 6px; font-size:0.7rem;" onclick="deleteAnnComment('${ann.id}', '${c.id}')">✕</button>` : ""}
+                  </div>
+                `).join("")}
+                <div class="comment-form">
+                  <input id="cInput_${ann.id}" placeholder="Write a comment as ${escapeHtml(getAuthorName())}..." />
+                  <button class="primary" onclick="postAnnComment('${ann.id}')">Send</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("postAnnBtn").onclick = async () => {
+      const input = document.getElementById("annInput");
+      const text = input.value.trim();
+      if (!text) return showToast("Write an announcement first 🌸");
+      if (!annCol) return showToast("Firebase not connected");
+      const id = "ann_" + Date.now();
+      try {
+        await annCol.doc(id).set({
+          text,
+          createdAt: Date.now(),
+          reactions: {}
+        });
+        input.value = "";
+        showToast("Announcement posted! 📢");
+      } catch (e) {
+        showToast(`Failed: ${e.code || e.message}`);
+      }
+    };
+
+    window.deleteAnnouncement = async (id) => {
+      if (!confirm("Delete this announcement?")) return;
+      try {
+        await annCol.doc(id).delete();
+        showToast("Announcement deleted");
+      } catch (e) {
+        showToast(`Failed: ${e.code || e.message}`);
+      }
+    };
+
+    window.reactAnnouncement = async (id, emoji) => {
+      if (!annCol || config.annReactionsEnabled === false) return;
+      try {
+        await annCol.doc(id).set({
+          reactions: { [emoji]: firebase.firestore.FieldValue.increment(1) }
+        }, { merge: true });
+      } catch (e) {
+        showToast(`Reaction failed: ${e.code || e.message}`);
+      }
+    };
+
+    window.postAnnComment = async (annId) => {
+      const input = document.getElementById("cInput_" + annId);
+      const text = (input ? input.value : "").trim();
+      if (!text) return;
+      try {
+        await annCol.doc(annId).collection("comments").add({
+          text,
+          author: getAuthorName(),
+          uid: currentUser ? currentUser.uid : null,
+          createdAt: Date.now()
+        });
+        input.value = "";
+        showToast("Comment posted! 💬");
+      } catch (e) {
+        showToast(`Comment failed: ${e.code || e.message}`);
+      }
+    };
+
+    window.deleteAnnComment = async (annId, commentId) => {
+      if (!confirm("Delete this comment?")) return;
+      try {
+        await annCol.doc(annId).collection("comments").doc(commentId).delete();
+      } catch (e) {
+        showToast(`Failed: ${e.code || e.message}`);
+      }
+    };
+
+    // Game Feedback & Star Ratings
+    function getAvgRating(itemId) {
+      const entries = gameFeedback[itemId] || [];
+      if (!entries.length) return null;
+      const sum = entries.reduce((acc, e) => acc + (Number(e.rating) || 0), 0);
+      return { avg: (sum / entries.length).toFixed(1), count: entries.length };
+    }
+
+    function updateStarPickerUI() {
+      document.querySelectorAll("#starPicker .star-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.val) <= selectedStars);
+      });
+    }
+
+    document.querySelectorAll("#starPicker .star-btn").forEach(btn => {
+      btn.onclick = () => {
+        selectedStars = Number(btn.dataset.val);
+        updateStarPickerUI();
+      };
+    });
+
+    window.openFeedbackModal = (itemId) => {
+      const item = getAllVisibleItems().find(i => i.id === itemId);
+      if (!item) return;
+      activeFeedbackItemId = itemId;
+      selectedStars = 5;
+      updateStarPickerUI();
+      document.getElementById("fbText").value = "";
+      document.getElementById("fbModalTitle").textContent = `${item.icon || "🎮"} ${item.title} — Feedback`;
+
+      const enabled = config.gameFeedbackEnabled !== false;
+      document.getElementById("fbFormWrap").style.display = enabled ? "flex" : "none";
+      document.getElementById("fbIdentityBar").style.display = enabled ? "flex" : "none";
+      document.getElementById("fbDisabledNote").style.display = enabled ? "none" : "block";
+
+      renderFeedbackList();
+      document.getElementById("feedbackModal").classList.add("open");
+    };
+
+    document.getElementById("closeFeedbackBtn").onclick = () => {
+      document.getElementById("feedbackModal").classList.remove("open");
+      activeFeedbackItemId = null;
+    };
+
+    function renderFeedbackList() {
+      const listEl = document.getElementById("fbList");
+      const entries = gameFeedback[activeFeedbackItemId] || [];
+      if (!entries.length) {
+        listEl.innerHTML = `<p style="margin:0; font-size:0.85rem; color:var(--muted); text-align:center;">No feedback yet. Be the first to rate!</p>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(e => `
+        <div class="comment-item">
+          <div>
+            <div class="comment-author">${escapeHtml(e.author || "Anonymous")} · <span class="star-display">${"★".repeat(e.rating || 5)}</span></div>
+            ${e.text ? `<div>${escapeHtml(e.text)}</div>` : ""}
+          </div>
+          ${!IS_VIEWER_MODE ? `<button class="danger" style="min-height:26px; padding:2px 6px; font-size:0.7rem;" onclick="deleteFeedback('${activeFeedbackItemId}', '${e.id}')">✕</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("submitFeedbackBtn").onclick = async () => {
+      if (!activeFeedbackItemId || !feedbackCol || config.gameFeedbackEnabled === false) return;
+      const text = document.getElementById("fbText").value.trim();
+      try {
+        await feedbackCol.doc(activeFeedbackItemId).collection("entries").add({
+          rating: selectedStars,
+          text,
+          author: getAuthorName(),
+          uid: currentUser ? currentUser.uid : null,
+          createdAt: Date.now()
+        });
+        document.getElementById("fbText").value = "";
+        showToast("Thanks for your feedback! ⭐");
+      } catch (e) {
+        showToast(`Feedback failed: ${e.code || e.message}`);
+      }
+    };
+
+    window.deleteFeedback = async (itemId, entryId) => {
+      if (!confirm("Delete this feedback?")) return;
+      try {
+        await feedbackCol.doc(itemId).collection("entries").doc(entryId).delete();
+      } catch (e) {
+        showToast(`Failed: ${e.code || e.message}`);
+      }
+    };
+
     function render() {
       const grid = document.getElementById("itemGrid");
       const query = document.getElementById("searchInput").value.toLowerCase();
@@ -708,6 +1143,7 @@
         const plays = playCounts[item.id] || 0;
         const urlOk = isValidUrl(item.url);
         const health = linkHealth[item.id];
+        const rating = getAvgRating(item.id);
         const healthBadge = !urlOk
           ? `<span class="badge warn">⚠️ Invalid URL</span>`
           : health === "ok"
@@ -733,10 +1169,12 @@
               <div class="card-meta">
                 <span>${item.category === "File" ? "📁 File" : "🎮 Game"}</span>
                 <span>▶ ${plays} plays</span>
+                ${rating && item.isPublic ? `<span class="star-display">★ ${rating.avg} (${rating.count})</span>` : ""}
               </div>
               <div class="card-actions">
                 <button class="primary" onclick="openPreview('${item.id}')">▶ ${item.category === "File" ? "Open" : "Play"}</button>
                 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener"><button>↗</button></a>
+                ${item.isPublic ? `<button onclick="openFeedbackModal('${item.id}')" title="Feedback & Ratings">★</button>` : ""}
                 ${!IS_VIEWER_MODE ? `
                   <button onclick="openEdit('${item.id}')">✏️</button>
                   <button class="danger" onclick="deleteItem('${item.id}')">🗑️</button>
@@ -838,7 +1276,6 @@
         createdAt: existing ? existing.createdAt : Date.now()
       };
 
-      // Update local arrays (and move between public/private if visibility changed)
       publicItems = publicItems.filter(i => i.id !== id);
       privateItems = privateItems.filter(i => i.id !== id);
 
@@ -898,7 +1335,6 @@
       const item = getAllVisibleItems().find(i => i.id === id);
       if (!item) return;
 
-      // Increment play count (works for viewers too if Firestore rules allow arcade_stats write)
       playCounts[id] = (playCounts[id] || 0) + 1;
       saveLocal();
       render();
@@ -960,6 +1396,9 @@
       try {
         await pubConfigRef.set({
           viewerEnabled: config.viewerEnabled !== false,
+          annCommentsEnabled: config.annCommentsEnabled !== false,
+          annReactionsEnabled: config.annReactionsEnabled !== false,
+          gameFeedbackEnabled: config.gameFeedbackEnabled !== false,
           theme: config.theme || "strawberry"
         }, { merge: true });
         setStatus("☁️ Synced");
@@ -996,6 +1435,26 @@
       savePublicConfig();
       showToast(config.viewerEnabled ? "Share link enabled! 🔗" : "Share link disabled! 🔒");
     };
+    document.getElementById("toggleAnnCommentsBtn").onclick = () => {
+      config.annCommentsEnabled = config.annCommentsEnabled === false ? true : false;
+      applyPrefs();
+      renderAnnouncements();
+      savePublicConfig();
+      showToast(config.annCommentsEnabled ? "Comments enabled 💬" : "Comments disabled");
+    };
+    document.getElementById("toggleAnnReactionsBtn").onclick = () => {
+      config.annReactionsEnabled = config.annReactionsEnabled === false ? true : false;
+      applyPrefs();
+      renderAnnouncements();
+      savePublicConfig();
+      showToast(config.annReactionsEnabled ? "Reactions enabled 💖" : "Reactions disabled");
+    };
+    document.getElementById("toggleGameFeedbackBtn").onclick = () => {
+      config.gameFeedbackEnabled = config.gameFeedbackEnabled === false ? true : false;
+      applyPrefs();
+      savePublicConfig();
+      showToast(config.gameFeedbackEnabled ? "Game feedback enabled ⭐" : "Game feedback disabled");
+    };
     document.getElementById("copyShareBtn").onclick = () => {
       const shareUrl = `${window.location.origin}${window.location.pathname}?view=public`;
       navigator.clipboard.writeText(shareUrl).then(() => {
@@ -1015,6 +1474,9 @@
     document.getElementById("sortSelect").onchange = render;
 
     // Firestore Real-time Listeners
+    const watchedComments = new Set();
+    const watchedFeedback = new Set();
+
     function startListeners() {
       if (!db) return;
 
@@ -1023,15 +1485,40 @@
           config = { ...config, ...snap.data() };
           saveLocal();
           applyPrefs();
+          renderAnnouncements();
           render();
         }
       }, () => {});
 
       pubItemsCol.onSnapshot(snap => {
         publicItems = snap.docs.map(d => ({ ...d.data(), id: d.id, isPublic: true }));
+        publicItems.forEach(item => {
+          if (!watchedFeedback.has(item.id)) {
+            watchedFeedback.add(item.id);
+            feedbackCol.doc(item.id).collection("entries").orderBy("createdAt", "desc").onSnapshot(fsnap => {
+              gameFeedback[item.id] = fsnap.docs.map(d => ({ ...d.data(), id: d.id }));
+              render();
+              if (activeFeedbackItemId === item.id) renderFeedbackList();
+            }, () => {});
+          }
+        });
         saveLocal();
         render();
         setStatus("☁️ Live Synced");
+      }, () => {});
+
+      annCol.orderBy("createdAt", "desc").onSnapshot(snap => {
+        announcements = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        announcements.forEach(ann => {
+          if (!watchedComments.has(ann.id)) {
+            watchedComments.add(ann.id);
+            annCol.doc(ann.id).collection("comments").orderBy("createdAt", "asc").onSnapshot(csnap => {
+              annComments[ann.id] = csnap.docs.map(d => ({ ...d.data(), id: d.id }));
+              renderAnnouncements();
+            }, () => {});
+          }
+        });
+        renderAnnouncements();
       }, () => {});
 
       statsCol.onSnapshot(snap => {
@@ -1057,19 +1544,34 @@
       }
     }
 
-    // Auth Gate (Owner mode only)
+    // Auth Actions (Owner + Viewer optional Google Sign-In)
     const authGate = document.getElementById("authGate");
     const authError = document.getElementById("authError");
+
+    async function doGoogleSignIn() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await auth.signInWithPopup(provider);
+    }
 
     document.getElementById("googleSignInBtn").onclick = async () => {
       authError.style.display = "none";
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        await auth.signInWithPopup(provider);
+        await doGoogleSignIn();
       } catch (err) {
         authError.textContent = err.message || "Sign-in failed.";
         authError.style.display = "block";
       }
+    };
+
+    document.getElementById("viewerGoogleSignInBtn").onclick = () => doGoogleSignIn().catch(e => showToast(e.message));
+    document.getElementById("fbGoogleSignInBtn").onclick = () => doGoogleSignIn().catch(e => showToast(e.message));
+    document.getElementById("viewerSignOutBtn").onclick = async () => {
+      if (auth) await auth.signOut();
+      showToast("Switched to Anonymous");
+    };
+    document.getElementById("fbSignOutBtn").onclick = async () => {
+      if (auth) await auth.signOut();
+      showToast("Switched to Anonymous");
     };
 
     document.getElementById("signOutBtn").onclick = async () => {
@@ -1080,14 +1582,17 @@
     // Boot
     loadLocal();
     applyPrefs();
+    updateIdentityBars();
+    renderAnnouncements();
     render();
 
-    if (IS_VIEWER_MODE) {
-      startListeners();
-    } else if (auth) {
+    if (auth) {
       auth.onAuthStateChanged(user => {
         currentUser = user;
-        if (user) {
+        updateIdentityBars();
+        if (IS_VIEWER_MODE) {
+          startListeners();
+        } else if (user) {
           authGate.classList.remove("show");
           startListeners();
           showToast(`Welcome back! 🌸`);
@@ -1095,6 +1600,8 @@
           authGate.classList.add("show");
         }
       });
+    } else if (IS_VIEWER_MODE) {
+      startListeners();
     }
   </script>
 </body>
