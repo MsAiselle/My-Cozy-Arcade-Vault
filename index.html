@@ -456,8 +456,9 @@
         <input id="fUrl" placeholder="https://username.github.io/game/" />
       </div>
       <div class="form-row">
-        <label>Custom Cover Thumbnail URL (optional)</label>
+        <label>Custom Cover Thumbnail (URL or Upload)</label>
         <input id="fThumb" placeholder="https://.../cover.png" />
+        <input id="fThumbFile" type="file" accept="image/*" style="margin-top:6px;" />
       </div>
       <div class="form-grid-2">
         <div class="form-row">
@@ -631,6 +632,34 @@
       }
     }
 
+    // Allow both http(s) URLs and uploaded data:image URLs for thumbnails
+    function isValidThumb(url) {
+      return isValidUrl(url) || String(url || "").startsWith("data:image/");
+    }
+
+    // Handle cover photo file upload (resized lightly so it fits cleanly in Firestore)
+    document.getElementById("fThumbFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById("fThumb").value = canvas.toDataURL("image/jpeg", 0.78);
+          showToast("Cover photo ready! 🖼️");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -689,7 +718,7 @@
 
         return `
           <div class="card">
-            ${item.thumb && isValidUrl(item.thumb) ? `<img class="card-thumb" src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+            ${item.thumb && isValidThumb(item.thumb) ? `<img class="card-thumb" src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
             <div class="card-body">
               <div class="card-top">
                 <span class="card-icon">${escapeHtml(item.icon || (item.category === "File" ? "📁" : "🎮"))}</span>
@@ -758,6 +787,7 @@
       document.getElementById("fTitle").value = "";
       document.getElementById("fUrl").value = "";
       document.getElementById("fThumb").value = "";
+      document.getElementById("fThumbFile").value = "";
       document.getElementById("fCategory").value = "Game";
       document.getElementById("fStatus").value = "Playable";
       document.getElementById("fIcon").value = "🎮";
@@ -776,6 +806,7 @@
       document.getElementById("fTitle").value = item.title;
       document.getElementById("fUrl").value = item.url;
       document.getElementById("fThumb").value = item.thumb || "";
+      document.getElementById("fThumbFile").value = "";
       document.getElementById("fCategory").value = item.category || "Game";
       document.getElementById("fStatus").value = item.status || "Playable";
       document.getElementById("fIcon").value = item.icon || "🎮";
@@ -828,7 +859,8 @@
           await savePrivateVault();
           showToast("Saved & synced! ☁️");
         } catch (e) {
-          showToast("Saved locally 💾");
+          console.error("Firestore save error:", e);
+          showToast(`Sync failed: ${e.code || e.message}`);
         }
       } else {
         showToast("Saved! 🌸");
@@ -848,8 +880,9 @@
           if (wasPublic) await pubItemsCol.doc(id).delete();
           await savePrivateVault();
           showToast("Deleted! 🗑️");
-        } catch {
-          showToast("Deleted locally");
+        } catch (e) {
+          console.error("Firestore delete error:", e);
+          showToast(`Sync failed: ${e.code || e.message}`);
         }
       }
     };
@@ -938,16 +971,12 @@
     async function savePrivateVault() {
       saveLocal();
       if (!privVaultRef || IS_VIEWER_MODE) return;
-      try {
-        await privVaultRef.set({
-          device: config.device || "auto",
-          scratchpad: config.scratchpad || "",
-          privateItems
-        }, { merge: true });
-        setStatus("☁️ Synced");
-      } catch {
-        setStatus("💾 Local");
-      }
+      await privVaultRef.set({
+        device: config.device || "auto",
+        scratchpad: config.scratchpad || "",
+        privateItems
+      }, { merge: true });
+      setStatus("☁️ Synced");
     }
 
     // Controls
@@ -959,7 +988,7 @@
     document.getElementById("deviceSelect").onchange = (e) => {
       config.device = e.target.value;
       applyPrefs();
-      if (!IS_VIEWER_MODE) savePrivateVault();
+      if (!IS_VIEWER_MODE) savePrivateVault().catch(() => setStatus("💾 Local"));
     };
     document.getElementById("togglePublicBtn").onclick = () => {
       config.viewerEnabled = config.viewerEnabled === false ? true : false;
@@ -980,7 +1009,7 @@
       saveLocal();
     });
     document.getElementById("scratchpadInput").addEventListener("blur", () => {
-      if (!IS_VIEWER_MODE) savePrivateVault();
+      if (!IS_VIEWER_MODE) savePrivateVault().catch(() => setStatus("💾 Local"));
     });
     document.getElementById("searchInput").oninput = render;
     document.getElementById("sortSelect").onchange = render;
