@@ -300,6 +300,83 @@
     .star-btn.active { color: #f5b301; }
     .star-display { color: #f5b301; font-weight: 700; font-size: 0.82rem; }
 
+    /* Rich Text Editor Toolbar & Area */
+    .rt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 5px 6px;
+    }
+    .rt-toolbar button {
+      min-height: 28px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+    .rt-toolbar select {
+      min-height: 28px;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+    .rt-toolbar input[type="color"] {
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 1px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .rt-color-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .rt-editor {
+      border: 1.5px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      background: var(--card);
+      min-height: 76px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      line-height: 1.45;
+    }
+    .rt-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    /* Game Information Viewer Modal */
+    .info-section-block {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .info-section-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--accent-dark);
+    }
+    .info-section-content {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    .info-section-content * { font-family: inherit; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -379,7 +456,7 @@
       border: 2px solid var(--border);
       border-radius: 20px;
       width: 100%;
-      max-width: 520px;
+      max-width: 620px;
       max-height: 92vh;
       overflow-y: auto;
       padding: 20px;
@@ -615,10 +692,25 @@
         <label>Emoji Icon (used if no cover image)</label>
         <input id="fIcon" value="🎮" maxlength="4" />
       </div>
+
+      <!-- Structured Game Information Editors -->
       <div class="form-row">
-        <label>Description / Dev Notes</label>
-        <textarea id="fNotes" rows="3" placeholder="Short note about this project..."></textarea>
+        <label>Description</label>
+        <div class="rt-wrapper" data-target="fDesc"></div>
       </div>
+      <div class="form-row">
+        <label>Game Features</label>
+        <div class="rt-wrapper" data-target="fFeatures"></div>
+      </div>
+      <div class="form-row">
+        <label>How to Play</label>
+        <div class="rt-wrapper" data-target="fHowToPlay"></div>
+      </div>
+      <div class="form-row">
+        <label>Copyright &amp; Usage Notice</label>
+        <div class="rt-wrapper" data-target="fCopyright"></div>
+      </div>
+
       <label class="inline-check">
         <input type="checkbox" id="fPublic" checked />
         Show to Viewers (saves to public collection)
@@ -627,6 +719,17 @@
         <button id="cancelModalBtn">Cancel</button>
         <button id="saveItemBtn" class="primary">Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Game Information Modal (Viewers & Owner) -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="infoModalTitle" style="margin:0;">Game Information</h3>
+        <button id="closeInfoBtn">✕</button>
+      </div>
+      <div id="infoModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
@@ -737,9 +840,9 @@
     let privateItems = [];
     let playCounts = {};
     let announcements = [];
-    let annComments = {}; // annId -> []
-    let gameFeedback = {}; // itemId -> []
-    let linkHealth = {}; // id -> "ok" | "warn"
+    let annComments = {};
+    let gameFeedback = {};
+    let linkHealth = {};
     let activeCategory = "All";
     let activeFeedbackItemId = null;
     let selectedStars = 5;
@@ -752,6 +855,99 @@
       theme: "strawberry",
       device: "auto",
       scratchpad: ""
+    };
+
+    // Build Rich-Text Editors for the 4 Game Information sections
+    const RT_PLACEHOLDERS = {
+      fDesc: "Describe what your game is about...",
+      fFeatures: "List key features...",
+      fHowToPlay: "Explain the controls and rules...",
+      fCopyright: "Copyright & usage notice..."
+    };
+
+    document.querySelectorAll(".rt-wrapper").forEach(wrap => {
+      const id = wrap.dataset.target;
+      wrap.innerHTML = `
+        <div class="rt-toolbar">
+          <select title="Font" onchange="rtCmd('${id}','fontName',this.value)">
+            <option value="">Font</option>
+            <option value="Segoe UI, sans-serif">Segoe UI</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Times New Roman, serif">Times</option>
+            <option value="Courier New, monospace">Courier</option>
+            <option value="Comic Sans MS, cursive">Comic Sans</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+          </select>
+          <select title="Size" onchange="rtCmd('${id}','fontSize',this.value)">
+            <option value="">Size</option>
+            <option value="2">Small</option>
+            <option value="3">Normal</option>
+            <option value="4">Medium</option>
+            <option value="5">Large</option>
+            <option value="6">XL</option>
+          </select>
+          <button type="button" title="Bold" onclick="rtCmd('${id}','bold')"><b>B</b></button>
+          <button type="button" title="Italic" onclick="rtCmd('${id}','italic')"><i>I</i></button>
+          <button type="button" title="Underline" onclick="rtCmd('${id}','underline')"><u>U</u></button>
+          <button type="button" title="Strikethrough" onclick="rtCmd('${id}','strikeThrough')"><s>S</s></button>
+          <label class="rt-color-wrap" title="Font Color">A<input type="color" value="#4a3b47" onchange="rtCmd('${id}','foreColor',this.value)" /></label>
+          <label class="rt-color-wrap" title="Highlight Color">🖍<input type="color" value="#fff3a3" onchange="rtCmd('${id}','hiliteColor',this.value)" /></label>
+          <button type="button" title="Align Left" onclick="rtCmd('${id}','justifyLeft')">⬅</button>
+          <button type="button" title="Align Center" onclick="rtCmd('${id}','justifyCenter')">↔</button>
+          <button type="button" title="Align Right" onclick="rtCmd('${id}','justifyRight')">➡</button>
+        </div>
+        <div class="rt-editor" id="${id}" contenteditable="true" data-placeholder="${RT_PLACEHOLDERS[id] || ''}"></div>
+      `;
+    });
+
+    window.rtCmd = (editorId, cmd, value = null) => {
+      const el = document.getElementById(editorId);
+      if (el) el.focus();
+      document.execCommand(cmd, false, value);
+    };
+
+    function getEditorHtml(id) {
+      const el = document.getElementById(id);
+      if (!el) return "";
+      const text = el.innerText.trim();
+      return text ? el.innerHTML.trim() : "";
+    }
+
+    function setEditorHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html || "";
+    }
+
+    function hasGameInfo(item) {
+      return !!(item.descHtml || item.featuresHtml || item.howToPlayHtml || item.copyrightHtml || item.notes);
+    }
+
+    window.openInfoModal = (id) => {
+      const item = getAllVisibleItems().find(i => i.id === id);
+      if (!item) return;
+      document.getElementById("infoModalTitle").textContent = `${item.icon || "🎮"} ${item.title} — Game Information`;
+      const sections = [
+        { title: "Description", html: item.descHtml || (item.notes ? escapeHtml(item.notes) : "") },
+        { title: "Game Features", html: item.featuresHtml || "" },
+        { title: "How to Play", html: item.howToPlayHtml || "" },
+        { title: "Copyright & Usage Notice", html: item.copyrightHtml || "" }
+      ].filter(s => s.html);
+
+      document.getElementById("infoModalBody").innerHTML = sections.length
+        ? sections.map(s => `
+            <div class="info-section-block">
+              <h4>${s.title}</h4>
+              <div class="info-section-content">${s.html}</div>
+            </div>
+          `).join("")
+        : `<p style="margin:0; font-size:0.86rem; color:var(--muted);">No game information added yet.</p>`;
+
+      document.getElementById("infoModal").classList.add("open");
+    };
+
+    document.getElementById("closeInfoBtn").onclick = () => {
+      document.getElementById("infoModal").classList.remove("open");
     };
 
     // Cozy Toast Notification
@@ -855,12 +1051,10 @@
       }
     }
 
-    // Allow both http(s) URLs and uploaded data:image URLs for thumbnails
     function isValidThumb(url) {
       return isValidUrl(url) || String(url || "").startsWith("data:image/");
     }
 
-    // Handle cover photo file upload (resized lightly so it fits cleanly in Firestore)
     document.getElementById("fThumbFile").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1123,6 +1317,7 @@
         return (
           (item.title || "").toLowerCase().includes(query) ||
           (item.notes || "").toLowerCase().includes(query) ||
+          (item.descHtml || "").toLowerCase().includes(query) ||
           (item.status || "").toLowerCase().includes(query)
         );
       });
@@ -1165,7 +1360,6 @@
                 </div>
               </div>
               <h3>${escapeHtml(item.title)}</h3>
-              ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ""}
               <div class="card-meta">
                 <span>${item.category === "File" ? "📁 File" : "🎮 Game"}</span>
                 <span>▶ ${plays} plays</span>
@@ -1173,6 +1367,7 @@
               </div>
               <div class="card-actions">
                 <button class="primary" onclick="openPreview('${item.id}')">▶ ${item.category === "File" ? "Open" : "Play"}</button>
+                ${hasGameInfo(item) ? `<button onclick="openInfoModal('${item.id}')" title="Game Information">Game Information</button>` : ""}
                 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener"><button>↗</button></a>
                 ${item.isPublic ? `<button onclick="openFeedbackModal('${item.id}')" title="Feedback & Ratings">★</button>` : ""}
                 ${!IS_VIEWER_MODE ? `
@@ -1229,7 +1424,10 @@
       document.getElementById("fCategory").value = "Game";
       document.getElementById("fStatus").value = "Playable";
       document.getElementById("fIcon").value = "🎮";
-      document.getElementById("fNotes").value = "";
+      setEditorHtml("fDesc", "");
+      setEditorHtml("fFeatures", "");
+      setEditorHtml("fHowToPlay", "");
+      setEditorHtml("fCopyright", "");
       document.getElementById("fPublic").checked = true;
       itemModal.classList.add("open");
     };
@@ -1248,7 +1446,10 @@
       document.getElementById("fCategory").value = item.category || "Game";
       document.getElementById("fStatus").value = item.status || "Playable";
       document.getElementById("fIcon").value = item.icon || "🎮";
-      document.getElementById("fNotes").value = item.notes || "";
+      setEditorHtml("fDesc", item.descHtml || (item.notes ? escapeHtml(item.notes) : ""));
+      setEditorHtml("fFeatures", item.featuresHtml || "");
+      setEditorHtml("fHowToPlay", item.howToPlayHtml || "");
+      setEditorHtml("fCopyright", item.copyrightHtml || "");
       document.getElementById("fPublic").checked = !!item.isPublic;
       itemModal.classList.add("open");
     };
@@ -1271,7 +1472,10 @@
         category: document.getElementById("fCategory").value,
         status: document.getElementById("fStatus").value,
         icon: document.getElementById("fIcon").value.trim() || "🎮",
-        notes: document.getElementById("fNotes").value.trim(),
+        descHtml: getEditorHtml("fDesc"),
+        featuresHtml: getEditorHtml("fFeatures"),
+        howToPlayHtml: getEditorHtml("fHowToPlay"),
+        copyrightHtml: getEditorHtml("fCopyright"),
         isPublic,
         createdAt: existing ? existing.createdAt : Date.now()
       };
